@@ -19,6 +19,7 @@ RUN tag="openbabel-$(echo "${OPENBABEL_VERSION}" | tr . -)" \
     -DCMAKE_INSTALL_PREFIX=/opt/openbabel \
     -DBUILD_GUI=OFF \
     -DENABLE_TESTS=OFF \
+    -DWITH_COORDGEN=OFF \
   && cmake --build build --parallel "$(nproc)" \
   && cmake --install build
 
