@@ -60,13 +60,13 @@
     <dependency>
       <groupId>org.springdoc</groupId>
       <artifactId>springdoc-openapi-starter-webmvc-api</artifactId>
-      <version>3.2.0</version>
+      <version>3.2.1</version>
     </dependency>
 
     <dependency>
       <groupId>com.scalar.maven</groupId>
       <artifactId>scalar-webmvc</artifactId>
-      <version>0.9.1</version>
+      <version>0.11.0</version>
     </dependency>
 
     <dependency>
@@ -104,7 +104,7 @@
       <plugin>
         <groupId>com.diffplug.spotless</groupId>
         <artifactId>spotless-maven-plugin</artifactId>
-        <version>3.11.0</version>
+        <version>3.12.0</version>
         <configuration>
           <java>
             <googleJavaFormat>
