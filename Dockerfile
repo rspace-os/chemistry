@@ -1,5 +1,5 @@
-# Ubuntu only packages OpenBabel 3.1.1, so build the current release from source
-FROM ubuntu:24.04 AS openbabel-builder
+# Ubuntu 26.04 only packages OpenBabel 3.1.1, so build the current release from source
+FROM ubuntu:26.04 AS openbabel-builder
 ARG OPENBABEL_VERSION=3.2.1
 ARG OPENBABEL_SHA256=e140c25480fe1678d00b9a52462368fa4e7805fba67b12ee496784437f3e239e
 RUN apt-get update \
@@ -28,10 +28,10 @@ WORKDIR /home/app
 ADD . /home/app/chemistry
 RUN cd chemistry && mvn -B -ntp -Dmaven.test.skip=true -Djar.finalName=chemistry clean package
 
-FROM eclipse-temurin:25-jre-noble
+FROM eclipse-temurin:25-jre-resolute
 RUN apt-get update \
   && apt-get install --yes --quiet --no-install-recommends \
-    libxml2 zlib1g libcairo2 libmaeparser1 libboost-iostreams1.83.0 \
+    libxml2-16 zlib1g libcairo2 libmaeparser1 libboost-iostreams1.90.0 \
   && apt-get clean && rm -rf /var/lib/apt/lists/*
 COPY --from=openbabel-builder /opt/openbabel /opt/openbabel
 ENV PATH="/opt/openbabel/bin:${PATH}"
