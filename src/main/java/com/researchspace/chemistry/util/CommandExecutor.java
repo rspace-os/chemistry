@@ -37,7 +37,7 @@ public class CommandExecutor {
 
   private final Duration defaultTimeout;
 
-  public CommandExecutor(@Value("${openbabel.command.timeout:60s}") Duration defaultTimeout) {
+  public CommandExecutor(@Value("${openbabel.command.timeout:2m}") Duration defaultTimeout) {
     this.defaultTimeout = defaultTimeout;
   }
 

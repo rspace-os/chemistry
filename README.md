@@ -95,8 +95,8 @@ Indexing runs as a scheduled task (by default once per day at midnight) and re-g
 ### OpenBabel command timeouts
 OpenBabel commands that run for too long are killed, along with any processes they started, so one slow command
 can't hold up the service. The limits are set in `application.properties` (or as environment variables, e.g.
-`OPENBABEL_COMMAND_TIMEOUT=2m`):
-- `openbabel.command.timeout` (default `60s`) applies to conversion, image generation and search commands
+`OPENBABEL_COMMAND_TIMEOUT=5m`):
+- `openbabel.command.timeout` (default `2m`) applies to conversion, image generation and search commands
 - `search.index.timeout` (default `1h`) applies to the scheduled indexing task, which can take much longer
 
 ## API documentation
