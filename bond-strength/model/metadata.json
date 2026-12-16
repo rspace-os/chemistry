@@ -4,6 +4,7 @@
   "weightsFile": "best.pt",
   "quantity": "Homolytic bond dissociation enthalpy at 298 K",
   "trainingData": "BDE-db2 (CC BY 4.0), https://doi.org/10.6084/m9.figshare.19367051",
+  "notices": "https://github.com/rspace-os/chemistry/blob/main/bond-strength/NOTICES.md",
   "referenceMethod": "DFT, M06-2X/def2-TZVP",
   "meanAbsoluteErrorKcalMol": 0.73,
   "accuracyNote": "Mean absolute error against the DFT reference on the BDE-db2 test set (1,000 molecules). Not validated against experiment.",

@@ -55,6 +55,7 @@ def test_ethanol_values_are_close_to_the_dft_reference(client):
     assert result["supportedBondCount"] == result["totalBondCount"] == 8
     assert result["imageSvg"].startswith("<?xml")
     assert len(result["method"]["weightsSha256"]) == 64
+    assert result["method"]["notices"].endswith("/bond-strength/NOTICES.md")
 
 
 def test_ring_and_multiple_bonds_get_a_reason_not_a_value(client):

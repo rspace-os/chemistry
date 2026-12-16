@@ -36,8 +36,8 @@ On its own, for development (Python 3.13):
   same, so a table built from the response agrees with it.
 - `imageSvg`: the structure with atom numbers, values in whole kcal/mol on the bonds between
   heavy atoms, and the weakest bond highlighted.
-- `method`: model name and version, SHA-256 of the weights, training data, accuracy and library
-  versions.
+- `method`: model name and version, SHA-256 of the weights, training data, accuracy, library
+  versions, and a link to `NOTICES.md`.
 
 `GET /health` returns the same `method` block.
 
@@ -63,6 +63,17 @@ bonds and catches 13 of the 22 predictions that are wrong by more than 10 kcal/m
 - Charges are accepted only as N+ next to O- or N- (nitro, N-oxide, azide, diazo), the only charged
   pairs in the training data. Anything else, such as an ylide or a sulfoxide drawn as S+ and O-, is
   reported as `CHARGED`.
+
+## Notices
+
+`NOTICES.md` credits the training data and Chemprop, and lists the licence of every Python package
+in the image. It is also copied into the image. `notices.py` generates it from the built image;
+run it again when `requirements.txt` changes:
+
+```sh
+docker build -t rspace-bond-strength .
+docker run --rm -v "$PWD:/src:ro" --entrypoint python rspace-bond-strength /src/notices.py > NOTICES.md
+```
 
 ## Known limits
 

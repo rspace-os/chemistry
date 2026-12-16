@@ -59,6 +59,7 @@ class BondStrengthPredictor:
             "weightsSha256": self.weights_sha256,
             "quantity": m["quantity"],
             "trainingData": m["trainingData"],
+            "notices": m["notices"],
             "referenceMethod": m["referenceMethod"],
             "meanAbsoluteErrorKcalMol": m["meanAbsoluteErrorKcalMol"],
             "accuracyNote": m["accuracyNote"],

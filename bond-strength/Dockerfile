@@ -12,7 +12,7 @@ RUN pip install --no-cache-dir --extra-index-url https://download.pytorch.org/wh
   && pip uninstall --yes aimsim_core padelpy mordredcommunity mhfp \
   && python -c "import importlib.util, sys; found = [m for m in ('aimsim', 'padelpy', 'mordred', 'mhfp') if importlib.util.find_spec(m)]; sys.exit(f'Unwanted packages in the image: {found}' if found else 0)"
 
-COPY app.py bde.py ./
+COPY app.py bde.py NOTICES.md ./
 COPY model ./model
 
 RUN useradd --system --no-create-home app
