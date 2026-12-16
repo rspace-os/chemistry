@@ -1,0 +1,2 @@
+# The model service is built from its own folder; keep it out of the chemistry image's context.
+bond-strength/

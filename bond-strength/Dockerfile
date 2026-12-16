@@ -5,8 +5,12 @@ WORKDIR /app
 
 # The extra index holds the CPU-only PyTorch builds, which keeps the image far smaller than the
 # default build with GPU libraries.
+# Chemprop pulls in aimsim_core, padelpy, mordredcommunity and mhfp for data splits used only in
+# training. The service never uses them, so remove them, and fail the build if any comes back.
 COPY requirements.txt .
-RUN pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt
+RUN pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt \
+  && pip uninstall --yes aimsim_core padelpy mordredcommunity mhfp \
+  && python -c "import importlib.util, sys; found = [m for m in ('aimsim', 'padelpy', 'mordred', 'mhfp') if importlib.util.find_spec(m)]; sys.exit(f'Unwanted packages in the image: {found}' if found else 0)"
 
 COPY app.py bde.py ./
 COPY model ./model

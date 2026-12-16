@@ -1,6 +1,6 @@
 # Bond strength service
 
-Proof of concept. Predicts the bond dissociation enthalpy of each bond in a structure. It runs
+Predicts the bond dissociation enthalpy of each bond in a structure. It runs
 as its own container next to the chemistry service, which forwards requests to it from
 `POST /chemistry/bondStrengths`. It makes no network calls at runtime.
 
@@ -17,6 +17,7 @@ same Docker network). Override with `bondstrength.service.url` (environment vari
 On its own, for development (Python 3.13):
 
     pip install -r requirements-dev.txt
+    pip uninstall --yes aimsim_core padelpy mordredcommunity mhfp
     uvicorn app:app --port 8000
     python -m pytest
 
@@ -43,7 +44,7 @@ On its own, for development (Python 3.13):
 ## Model
 
 `model/best.pt` is a Chemprop bond-level model trained by ResearchSpace on
-[BDE-db2](https://doi.org/10.6084/m9.figshare.19367051) (St. John et al., CC BY 4.0), using the
+[BDE-db2](https://doi.org/10.6084/m9.figshare.19367051) (Shree Sowndarya S. V. et al., Digital Discovery 2023, CC BY 4.0), using the
 dataset's own train, validation and test split. `model/training-config.toml` is the training
 configuration and `model/metadata.json` holds what the service reports about the model.
 
