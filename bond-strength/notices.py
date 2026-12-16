@@ -20,7 +20,9 @@ The bond strength model service uses the work of others. This file lists it.
 
 ## Training data
 
-The model weights in `model/` were trained on BDE-db2. The dataset itself is not included.
+The model weights in `model/` were trained on BDE-db2. The dataset itself is not included. The
+files in `model/` are released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+(`model/LICENSE`).
 
 - Dataset: S. S. Sowndarya V., Y. Kim, S. Kim, P. C. St. John and R. S. Paton, BDE-db2,
   https://doi.org/10.6084/m9.figshare.19367051, licensed under
