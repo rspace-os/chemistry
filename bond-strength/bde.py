@@ -28,6 +28,7 @@ BOND_SYMBOLS = {
     Chem.BondType.TRIPLE: "#",
     Chem.BondType.AROMATIC: ":",
 }
+HYDROGEN_SYMBOLS = {0: "H", 1: "H", 2: "D", 3: "T"}
 WEAKEST_COLOUR = (1.0, 0.55, 0.55)
 # The library's default for bond notes is a pale blue that is hard to read on white.
 BOND_VALUE_COLOUR = (0.1, 0.2, 0.6)
@@ -173,7 +174,9 @@ class BondStrengthPredictor:
         rows = []
         for bond in mol.GetBonds():
             a, b = bond.GetBeginAtom(), bond.GetEndAtom()
-            if a.GetAtomicNum() == 1 or b.GetAtomicNum() == 1:
+            # Bonds to hydrogen get one row per heavy atom in _hydrogen_bonds. The bond in H2 has no
+            # heavy atom, so it stays here and gets a row like any other bond.
+            if (a.GetAtomicNum() == 1) != (b.GetAtomicNum() == 1):
                 continue
             symbol = BOND_SYMBOLS.get(bond.GetBondType(), "-")
             rows.append(
@@ -189,31 +192,40 @@ class BondStrengthPredictor:
         return rows
 
     def _hydrogen_bonds(self, mol, predictions, check):
-        """One row per heavy atom that carries hydrogens. Hydrogens on the same atom get the same
-        prediction, because the model only sees the 2D graph."""
+        """One row per heavy atom and hydrogen isotope it carries. Hydrogens of the same isotope on
+        the same atom get the same prediction, because the model only sees the 2D graph.
+
+        Bonds to D or T have no value: the training values are for ordinary hydrogen, and the same
+        bond to D or T is stronger by more than the model's error."""
         rows = []
         for atom in mol.GetAtoms():
             if atom.GetAtomicNum() == 1:
                 continue
-            bonds = [
-                mol.GetBondBetweenAtoms(atom.GetIdx(), n.GetIdx())
-                for n in atom.GetNeighbors()
-                if n.GetAtomicNum() == 1
-            ]
-            if not bonds:
-                continue
-            mean = sum(predictions[b.GetIdx()] for b in bonds) / len(bonds)
-            check_mean = sum(check[b.GetIdx()] for b in bonds) / len(bonds)
-            rows.append(
-                self._row(
-                    f"{atom.GetSymbol()}{atom.GetIdx() + 1}-H",
-                    [atom.GetIdx() + 1],
-                    [atom.GetSymbol(), "H"],
-                    len(bonds),
-                    self._bond_problem(bonds[0], mean, check_mean),
-                    mean,
+            by_symbol = {}
+            for n in atom.GetNeighbors():
+                if n.GetAtomicNum() == 1:
+                    symbol = HYDROGEN_SYMBOLS.get(n.GetIsotope(), f"{n.GetIsotope()}H")
+                    by_symbol.setdefault(symbol, []).append(
+                        mol.GetBondBetweenAtoms(atom.GetIdx(), n.GetIdx())
+                    )
+            for symbol, bonds in by_symbol.items():
+                mean = sum(predictions[b.GetIdx()] for b in bonds) / len(bonds)
+                check_mean = sum(check[b.GetIdx()] for b in bonds) / len(bonds)
+                problem = (
+                    self._bond_problem(bonds[0], mean, check_mean)
+                    if symbol == "H"
+                    else "BOND_TYPE_NOT_COVERED"
                 )
-            )
+                rows.append(
+                    self._row(
+                        f"{atom.GetSymbol()}{atom.GetIdx() + 1}-{symbol}",
+                        [atom.GetIdx() + 1],
+                        [atom.GetSymbol(), "H"],
+                        len(bonds),
+                        problem,
+                        mean,
+                    )
+                )
         return rows
 
     def _draw(self, mol, rows):
@@ -280,6 +292,8 @@ def _is_untrained_charge(atom) -> bool:
     charge = atom.GetFormalCharge()
     if charge == 0:
         return False
+    if abs(charge) != 1:
+        return True
     own, partner = (("N",), ("N", "O")) if charge > 0 else (("N", "O"), ("N",))
     return atom.GetSymbol() not in own or not any(
         n.GetFormalCharge() * charge < 0 and n.GetSymbol() in partner for n in atom.GetNeighbors()

@@ -77,8 +77,15 @@ public class BondStrengthService {
       throw new IllegalArgumentException(
           "Can't load input as a molecule. Input: " + StringUtils.abbreviate(input, 50), e);
     }
-    molecule.dearomatize();
-    return callModelService(molecule.molfile());
+    String molfile;
+    try {
+      molecule.dearomatize();
+      molfile = molecule.molfile();
+    } catch (IndigoException e) {
+      throw new IllegalArgumentException(
+          "Can't convert input to a molfile. Input: " + StringUtils.abbreviate(input, 50), e);
+    }
+    return callModelService(molfile);
   }
 
   private boolean isReaction(Indigo indigo, String input) {
@@ -117,6 +124,6 @@ public class BondStrengthService {
   private ResponseStatusException modelServiceFailure(RestClientException e) {
     LOGGER.warn("Bond strength service call to {} failed: {}", serviceUrl, e.getMessage());
     return new ResponseStatusException(
-        HttpStatus.BAD_GATEWAY, "The bond strength service did not respond.", e);
+        HttpStatus.BAD_GATEWAY, "The bond strength service call failed.", e);
   }
 }

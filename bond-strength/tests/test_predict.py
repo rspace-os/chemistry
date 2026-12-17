@@ -74,6 +74,27 @@ def test_bond_type_with_little_training_data_is_not_covered(client):
     assert bonds["C1-C2"]["supported"] is True
 
 
+def test_hydrogen_molecule_bond_is_not_covered(client):
+    result = predict(client, "[H][H]")
+
+    assert result["supported"] is True
+    assert [(b["label"], b["unsupportedReason"]) for b in result["bonds"]] == [
+        ("H1-H2", "BOND_TYPE_NOT_COVERED")
+    ]
+    assert result["supportedBondCount"] == 0
+    assert result["totalBondCount"] == 1
+
+
+def test_bonds_to_deuterium_get_no_value(client):
+    bonds = by_label(predict(client, "[2H]C([2H])O"))
+
+    assert bonds["C2-D"]["unsupportedReason"] == "BOND_TYPE_NOT_COVERED"
+    assert bonds["C2-D"]["hydrogenCount"] == 2
+    assert bonds["C2-D"]["bdeKcalMol"] is None
+    assert bonds["C2-H"]["supported"] is True
+    assert bonds["C2-H"]["hydrogenCount"] == 1
+
+
 @pytest.mark.parametrize(
     "smiles, reason",
     [
@@ -82,6 +103,7 @@ def test_bond_type_with_little_training_data_is_not_covered(client):
         ("[NH3+]CC(=O)[O-]", "CHARGED"),
         pytest.param("[CH2-][N+](C)(C)C", "CHARGED", id="ylide"),
         pytest.param("C[S+](C)[O-]", "CHARGED", id="sulfoxide drawn with charges"),
+        pytest.param("C[N+2]([O-])[O-]", "CHARGED", id="N2+ next to two O-"),
         ("CCO.CC", "MULTIPLE_FRAGMENTS"),
         ("C[CH2]", "RADICAL"),
         pytest.param("C" * 151, "TOO_LARGE", id="151 heavy atoms"),

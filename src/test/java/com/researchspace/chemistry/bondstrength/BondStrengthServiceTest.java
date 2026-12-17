@@ -80,6 +80,18 @@ class BondStrengthServiceTest {
   }
 
   @Test
+  void inputThatLoadsButCannotBeWrittenAsMolfileIsRejected() {
+    String monomerWithoutTemplate =
+        """
+        {"root":{"nodes":[{"$ref":"monomer0"}]},"monomer0":{"type":"monomer","id":"0",\
+        "seqid":1,"position":{"x":0,"y":0},"alias":"A","templateId":"missing"}}\
+        """;
+
+    assertThrows(IllegalArgumentException.class, () -> service.predict(monomerWithoutTemplate));
+    modelService.verify();
+  }
+
+  @Test
   void inputTheModelServiceCannotReadIsRejected() {
     modelService
         .expect(requestTo(MODEL_URL + "/predict"))

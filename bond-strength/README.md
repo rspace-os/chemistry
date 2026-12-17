@@ -28,14 +28,14 @@ On its own, for development (Python 3.13):
 - `supported`, and when false `unsupportedReason` (`ELEMENT_NOT_COVERED`, `MULTIPLE_FRAGMENTS`,
   `RADICAL`, `CHARGED`, `TOO_LARGE`) with `unsupportedDetail`. The chemistry service adds
   `REACTION`.
-- `bonds`: one row per bond between heavy atoms, and one row per heavy atom that carries
-  hydrogens (`hydrogenCount`). Atom numbers are 1-based and follow the molfile. A supported row
-  has the enthalpy (`bde`) in kcal/mol and kJ/mol. An unsupported row has
+- `bonds`: one row per bond between heavy atoms, and one row per heavy atom and hydrogen isotope
+  (H, D or T) it carries (`hydrogenCount`). Atom numbers are 1-based and follow the molfile. A supported row
+  has the enthalpy in kcal/mol (`bdeKcalMol`) and kJ/mol (`bdeKjMol`). An unsupported row has
   `unsupportedReason` (`RING_BOND`, `MULTIPLE_BOND`, `BOND_TYPE_NOT_COVERED`, `LOW_CONFIDENCE`) and
   no values. Values are not rounded. Round once, half up, when showing them; the picture does the
   same, so a table built from the response agrees with it.
 - `imageSvg`: the structure with atom numbers, values in whole kcal/mol on the bonds between
-  heavy atoms, and the weakest bond highlighted.
+  heavy atoms, and the weakest supported bond highlighted.
 - `method`: model name and version, SHA-256 of the weights, training data, accuracy, library
   versions, and a link to `NOTICES.md`.
 
@@ -59,8 +59,9 @@ bonds and catches 13 of the 22 predictions that are wrong by more than 10 kcal/m
 - Covered: single bonds outside rings, for element pairs with at least 300 bonds in the training
   data (`bondTypes` in `metadata.json`). A structure may contain C, H, N, O, S, F, Cl, Br, P and I.
   No Br pair has enough training data, so bonds to Br come back as `BOND_TYPE_NOT_COVERED`.
-- Not covered: ring bonds, multiple bonds, ions, zwitterions, radicals, other elements. Breaking
-  one ring bond does not give two fragments, so the quantity is not defined there.
+- Not covered: ring bonds, multiple bonds, bonds to deuterium or tritium, ions, zwitterions,
+  radicals, other elements. Breaking one ring bond does not give two fragments, so the quantity is
+  not defined there.
 - Charges are accepted only as N+ next to O- or N- (nitro, N-oxide, azide, diazo), the only charged
   pairs in the training data. Anything else, such as an ylide or a sulfoxide drawn as S+ and O-, is
   reported as `CHARGED`.
@@ -68,8 +69,9 @@ bonds and catches 13 of the 22 predictions that are wrong by more than 10 kcal/m
 ## Notices
 
 `NOTICES.md` credits the training data and Chemprop, and lists the licence of every Python package
-in the image. It is also copied into the image. `notices.py` generates it from the built image;
-run it again when `requirements.txt` changes:
+in the image. It is also copied into the image. `notices.py` generates it from the built image.
+`constraints.txt` pins every package to the version listed there, so run it again whenever
+`constraints.txt` changes:
 
 ```sh
 docker build -t rspace-bond-strength .
