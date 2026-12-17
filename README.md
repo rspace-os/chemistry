@@ -101,6 +101,25 @@ can't hold up the service. The limits are set in `application.properties` (or as
 - `openbabel.command.timeout` (default `2m`) applies to conversion, image generation and search commands
 - `search.index.timeout` (default `1h`) applies to the scheduled indexing task, which can take much longer
 
+### Bond strengths
+Optional, and off by default. `POST /chemistry/bondStrengths` takes a molecule in any format Indigo
+can load and returns a predicted bond dissociation enthalpy for each bond. The prediction is made by a
+separate model service in [`bond-strength/`](bond-strength/README.md), which runs as a second
+container. The endpoint answers 503 until `bondstrength.service.url` (environment variable
+`BONDSTRENGTH_SERVICE_URL`) points at that service. To build and run both containers from this
+checkout, with the endpoint turned on:
+
+`docker compose -f docker-compose.yaml -f docker-compose.bond-strength.yaml up --build`
+
+To offer bond strengths in RSpace:
+
+1. Run the model service image next to the chemistry service, on the same Docker network, with the
+   container name `rspace-bond-strength`, and set `BONDSTRENGTH_SERVICE_URL=http://rspace-bond-strength:8000`
+   on the chemistry service (as in `docker-compose.bond-strength.yaml`). The model service needs no
+   network access at runtime.
+2. In RSpace's `deployment.properties`, set `chemistry.bondStrengths.enabled=true`, then restart
+   RSpace. Users then see "Calculate bond strengths" in a structure's chemistry info panel.
+
 ## API documentation
 
 Interactive Scalar documentation is available at `http://localhost:8090/api-docs`.
