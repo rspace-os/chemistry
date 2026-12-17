@@ -1,7 +1,8 @@
 # Exact versions of every package the image installs, so NOTICES.md stays true after a rebuild.
 # The last four are installed by Chemprop and removed again in the Dockerfile.
 # To update: change requirements.txt, resolve it without this file, copy the versions here, then
-# regenerate NOTICES.md (see README.md).
+# regenerate NOTICES.md (see README.md). Pin torch without its +cpu label: macOS has no +cpu build,
+# and on Linux the CPU index's 2.15.0+cpu still matches and wins.
 aiohappyeyeballs==2.7.1
 aiohttp==3.14.5
 aiosignal==1.4.0
@@ -60,7 +61,7 @@ starlette==1.10.0
 sympy==1.14.0
 tabulate==0.10.0
 threadpoolctl==3.8.0
-torch==2.15.0+cpu
+torch==2.15.0
 torchmetrics==1.9.0
 tqdm==4.70.2
 typing-inspection==0.4.5
